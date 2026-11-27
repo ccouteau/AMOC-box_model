@@ -162,7 +162,7 @@ def plot_potential():
     plt.show()
 
 
-rng = np.random.default_rng(seed=670)
+rng = np.random.default_rng()
 
 #def P_noise(t):
 #    return np.random.normal(0, 3*p.F_bar)
@@ -185,10 +185,10 @@ def time_evolution(F_bar=3.25, y0=0.2, dt=3.33e-3, N = 300000):
         values[i+1] = y + dt*y_dot(y)
         
 
-    plt.plot(time, values)
+    plt.plot(time, values, linewidth=0.7, alpha=0.8, color='firebrick')
     plt.xlabel("time")
     plt.ylabel("y")
-    plt.title(f"Graph of y evolution with gaussian noise (mu² = {p.mu2})")
+    plt.title(fr"Graph of y evolution with gaussian noise ($\mu$² = {p.mu2:.2f}, $\bar{{p}}$ = {p.P_bar:.2f})")
     plt.show()
 
 
