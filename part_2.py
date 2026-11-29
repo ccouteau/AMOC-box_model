@@ -184,8 +184,8 @@ def get_potential_fig(F_val_yr=2.93):
 
 
 ## Basic euler scheme that returns a fig to be plotted
-def time_evolution(F_bar=3.25, dS0=1.0, dt=3.33e-3, N = 300000):
-    rng = np.random.default_rng(seed=None)
+def time_evolution(F_bar=3.25, dS0=1.0, dt=3.33e-3, N = 300000, seed=None):
+    rng = np.random.default_rng(seed)
 
     p.F_bar = F_bar / (365.25 * 86400.0)
     y0 = dS0/p.scale_S

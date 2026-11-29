@@ -27,3 +27,14 @@ if plot_choice == "Time evolution":
 
     fig = time_evolution(F_bar=F_bar, dS0=dS0, N=int(N))
     st.pyplot(fig)
+
+with st.sidebar.expander("Physical constants"):
+    p.H = st.number_input("Ocean deepness H [m]", value=4500.0, step=100.0)
+    p.L = st.number_input("Meridional scale L [m]", value=825e4, format="%.2e")
+    p.delta_w = st.number_input("Western current width δ_w [m]", value=3e5, format="%.2e")
+    p.kappa_H = st.number_input("Horizontal diffusion κ_H [m²/s]", value=1000.0, step=100.0)
+    p.transport = st.number_input("Advective transport [m³/s]", value=12e6, format="%.2e")
+    p.theta = st.number_input("Prescribed temp. value. θ [°C]", value=20.0, step=1.0)
+    p.alpha_S = st.number_input("Haline expension α_S [psu⁻¹]", value=0.75e-3, format="%.2e")
+    p.alpha_T = st.number_input("Thermal expension α_T [°C⁻¹]", value=0.17e-3, format="%.2e")
+    p.S_0 = st.number_input("Reference salinity. S_0 [psu]", value=35.0, step=0.5)
