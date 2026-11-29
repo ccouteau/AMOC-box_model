@@ -139,7 +139,7 @@ def update_plot(F_val_yr, mu2, fig, ax, line, pt_stable, pt_unstable):
     pad = 0.1 * (v_max - v_min)
     ax.set_ylim(v_min - pad, v_max + pad)
 
-    ax.set_title(f"Potential (F = {F_val_yr:.2f} m/yr, p = {p.P_bar:.2f})")
+    ax.set_title(rf"Potential($\bar{{p}}$ = {p.P_bar:.2f}, $\mu$² = {p.mu2:.2f})")
     fig.canvas.draw_idle()
 
 # Matplotlib slider
@@ -209,7 +209,7 @@ def time_evolution(F_bar=3.25, dS0=1.0, dt=3.33e-3, N = 300000, seed=None):
     ax.plot(time, dS_values, linewidth=0.7, color='firebrick')
     ax.set_xlabel("Time [yr]")
     ax.set_ylabel(r"Salinity difference $\Delta S$ [psu]")
-    ax.set_title(fr"Graph of $\Delta S$ evolution with gaussian noise ($\mu$² = {p.mu2:.2f}, $\bar{{p}}$ = {p.P_bar:.2f})")
+    ax.set_title(fr"Graph of $\Delta S$ evolution with gaussian noise ($\bar{{p}}$ = {p.P_bar:.2f}, $\mu$² = {p.mu2:.2f})")
     ax.grid(True, linestyle="--", alpha=0.5)
 
     return fig

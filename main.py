@@ -30,19 +30,19 @@ if plot_choice == "Time evolution":
     fig = time_evolution(F_bar=F_bar, dS0=dS0, N=int(N))
     st.pyplot(fig)
 
-@st.dialog("⚙️ Physical constants (can be edited)")
+@st.dialog("⚙️ Physical constants (can be edited but not advised)")
 def constants_box():
     # getting every constants fgrom p exept f_bar
     constants = {k: v for k, v in asdict(p).items() if k != "F_bar"}
     
-    df_params = pd.DataFrame( list(constants.items()), columns=["Constant", "Value"] )
+    df_params = pd.DataFrame( list(constants.items()), columns=["Constant", "Value"] ) # creating a dataframe with the constants to put on the table
     
     edited_df = st.data_editor(
         df_params,
         disabled=["Constant"],
         hide_index=True,
         use_container_width=True,
-        height=400
+        height=450
     )
     
     # Updating p 
