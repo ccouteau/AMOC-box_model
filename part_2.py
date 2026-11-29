@@ -73,7 +73,7 @@ class Params:
       return (self.scale_S**2 / self.t_d_years)  # d(ΔS)/dt = (scale_S**2/td) * (-dy/dt') derivated from Cessi eqs. (2.5) and (4.3)  
 
 
-###### PART 1 ######
+###### PART 2 ######
 
 p = Params()
 
@@ -90,6 +90,11 @@ def equilibriums(p_bar, mu2):
     is_stable = d2V > 0
 
     return real_y, is_stable
+
+
+############################    
+## PLOTTING THE POTENTIAL ##    
+############################     
 
 #Setting up the plot
 def set_plot():
@@ -137,6 +142,7 @@ def update_plot(F_val_yr, mu2, fig, ax, line, pt_stable, pt_unstable):
     ax.set_title(f"Potential (F = {F_val_yr:.2f} m/yr, p = {p.P_bar:.2f})")
     fig.canvas.draw_idle()
 
+# Matplotlib slider
 def set_slider(F_init, callback):
     ax_slider = plt.axes([0.18, 0.1, 0.65, 0.03])
     slider = Slider(
@@ -162,11 +168,22 @@ def plot_potential():
     plt.show()
 
 
+#### This is just to be used in the main.py window ####
+def get_potential_fig(F_val_yr=2.93):
+    fig, ax, line, pt_stable, pt_unstable = set_plot()
+    plt.subplots_adjust(bottom=0.15) 
+    update_plot(F_val_yr, p.mu2, fig, ax, line, pt_stable, pt_unstable)
+    return fig
+
+
+
+##################################  
+## TIME EVOLUTION OF THE SYSTEM ##
+##################################
+
 rng = np.random.default_rng()
 
-#def P_noise(t):
-#    return np.random.normal(0, 3*p.F_bar)
-
+## Basic euler scheme that returns a fig to be plotted
 def time_evolution(F_bar=3.25, y0=0.2, dt=3.33e-3, N = 300000):
     p.F_bar = F_bar / (365.25 * 86400.0)
     dS0 = p.scale_S*y0
@@ -184,17 +201,22 @@ def time_evolution(F_bar=3.25, y0=0.2, dt=3.33e-3, N = 300000):
         y = values[i]
         values[i+1] = y + dt*y_dot(y)
         
+    fig, ax = plt.subplots(figsize=(9, 5))
 
-    plt.plot(time, values, linewidth=0.7, alpha=0.8, color='firebrick')
-    plt.xlabel("time")
-    plt.ylabel("y")
-    plt.title(fr"Graph of y evolution with gaussian noise ($\mu$² = {p.mu2:.2f}, $\bar{{p}}$ = {p.P_bar:.2f})")
-    plt.show()
+    ax.plot(time, values, linewidth=0.7, alpha=0.8, color='firebrick')
+    ax.set_xlabel("time")
+    ax.set_ylabel("y")
+    ax.set_title(fr"Graph of y evolution with gaussian noise ($\mu$² = {p.mu2:.2f}, $\bar{{p}}$ = {p.P_bar:.2f})")
+    
+
+    return fig
+
 
 
 
 
 
 if __name__ == "__main__":
-    #plot_potential()
+    plot_potential()
     time_evolution()
+    plt.show()
