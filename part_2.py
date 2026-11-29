@@ -216,10 +216,51 @@ def time_evolution(F_bar=3.25, dS0=1.0, dt=3.33e-3, N = 300000, seed=None):
 
 
 
+##################################  
+## MEAN TIME OF TRANSITIONNING  ##
+##################################
 
+def time_of_transition(F_bar=3.25, dt=3.33e-3, N = 300000, seed=None):
+    rng = np.random.default_rng(seed)
+
+    p.F_bar = F_bar / (365.25 * 86400.0)
+
+    eqs, is_stable = equilibriums(p.P_bar, p.mu2)
+    if len(eqs) != 3 or not (is_stable[0] and is_stable[2]):
+        raise RecursionError("Can't have quilibrium with theses values of F̄ and mu")
+
+    y0 = eqs[0]  # we take the first equilibrium as a starting point
+  
+
+    time_adim = np.linspace(0, N*dt, N+1)
+    y_values = np.zeros(N+1)
+    y_values[0] = y0
+
+    noise = rng.normal(0, p.sigma_P, size=N)
+    
+    for i in range(N):
+        y = y_values[i]
+        y_values[i+1] = y + dt * (-(1+p.mu2*(y-1)**2)*y + p.P_bar + noise[i])
+
+        if y >= eqs[2] - (eqs[2] - eqs[1])/3 :   # for now i check if y went behind a certain point of the potential gap 
+           return time_adim[i]*p.t_d_years
+    
+    raise RecursionError("Can't have quilibrium with theses values of F̄ and mu or this lenght of simulation")
+
+    
+
+def monte_carlo(F_bar=3.25, dt=3.33e-3, N = 100, max_sim_lenght = 300000):
+   
+    total_time = 0
+    for i in range(N):
+      time_i = time_of_transition(F_bar=F_bar, dt=dt, N=max_sim_lenght)
+      total_time += time_i
+
+    return total_time/N
 
 
 if __name__ == "__main__":
     plot_potential()
     time_evolution()
     plt.show()
+    print(monte_carlo(N = 500))
