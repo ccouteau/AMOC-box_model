@@ -2,7 +2,7 @@ import streamlit as st
 import matplotlib.pyplot as plt
 import numpy as np
 
-from part_2 import get_potential_fig, time_evolution
+from part_2 import p, get_potential_fig, time_evolution
 
 st.sidebar.title("AMOC Box Model (Cessi, P., 1994)")
 plot_choice = st.sidebar.selectbox(
