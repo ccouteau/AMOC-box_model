@@ -18,7 +18,7 @@ class Params:
     t_r: float = 25.0 * 86400.0  # s          temperature relaxation timescale
     transport: float = 12e6  # m^3/s      advective transport
     theta: float = 20.0  # °C               prescribed temperature diff
-    F_bar: float = 2.3 * 3.168874e-8  # m/s        mean freshwater flux (2.3 m/yr)
+    F_bar: float = 3.5 * 3.168874e-8  # m/s        mean freshwater flux (3.5 m/yr)
 
     # Derivated valued 
     @property
