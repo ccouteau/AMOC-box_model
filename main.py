@@ -6,7 +6,51 @@ import pandas as pd
 
 from part_2 import p, get_potential_fig, time_evolution, monte_carlo
 
-st.sidebar.title("AMOC Box Model (Cessi, P., 1994)")
+
+#####  CHOOSING MODEL DESCRIPTION  #####
+
+## Title with article hypertext link ##
+st.sidebar.markdown(  # Copié collé de gemini #
+    """
+    <h2 style="margin-bottom: 0;">
+        <a href="https://doi.org/10.1175/1520-0485(1994)024%3C1911:ASBMOS%3E2.0.CO;2" 
+           target="_blank" 
+           style="color: #1f77b4; text-decoration: none;">
+           AMOC Box Model (Cessi, P., 1994)
+        </a>
+    </h2>
+    """,
+    unsafe_allow_html=True
+)
+
+st.sidebar.subheader("Model description")
+
+## Choosing F̄ as constant or time-dependent for question 3 ##
+F_choice = st.sidebar.selectbox(
+    "F(t)",
+    ["Constant (F̄)", "Linear (F̄ + αt)", "Exponential (F̄.eᵝᵗ)", "Sinusoidal (F̄ + A.sin(ωt))"]
+)
+    
+if F_choice == "Constant (F̄)":
+    pass
+
+elif F_choice == "Linear (F̄ + αt)":
+    alpha_kyr = st.sidebar.number_input("α [m yr⁻¹ kyr⁻¹]", min_value=-0.2, max_value=0.2, value=0.003, step=0.001, format="%.3f")
+    alpha = alpha_kyr/1000.0
+
+elif F_choice == "Exponential (F̄.eᵝᵗ)":
+    beta = st.sidebar.number_input("β [yr⁻¹]", min_value=0.0, max_value=2.0, value=0.5, step=0.05)
+
+elif F_choice == "Sinusoidal (F̄ + A.sin(ωt))":
+    A = st.sidebar.number_input("A [m yr⁻¹]", min_value=0.5, max_value=6.0, value=1.5, step=0.2)
+    T_kyr = st.sidebar.number_input("Period T [kyr]", min_value=0.01, max_value=150.0, value=10.0, step=0.02)
+    omega = 2*np.pi/(T_kyr * 1000.0)
+
+else:
+    raise ValueError("String must be included in st.numberinput")
+
+
+## Choosing to plot the potential or the time volution ##
 plot_choice = st.sidebar.selectbox(
     "Plot",
     ["Potential / Salinity", "Time evolution"]
@@ -16,7 +60,9 @@ st.sidebar.divider()
 st.sidebar.subheader("Parameters")
 
 F_bar = st.sidebar.slider("F̄ [m/yr]", min_value=0.0, max_value=5.0, value=3.25, step=0.01)
-    
+
+
+#####  PLOTTING  #####
 
 if plot_choice == "Potential / Salinity":
     fig = get_potential_fig(F_bar)
@@ -24,7 +70,7 @@ if plot_choice == "Potential / Salinity":
     
 
 if plot_choice == "Time evolution": 
-    dS0 = st.sidebar.number_input("Initial condition dS0", value=1.0, step=0.2)
+    dS0 = st.sidebar.number_input("Initial condition ΔS0", value=1.0, step=0.2)
     N = st.sidebar.number_input("Setps (N)", value=300000, step=50000)
 
     fig = time_evolution(F_bar=F_bar, dS0=dS0, N=int(N))
@@ -33,11 +79,11 @@ if plot_choice == "Time evolution":
 
     # Monte Carlo for mean time
     st.divider()
-    st.subheader("Mean transition time (Monte Carlo)")
+    st.subheader("Mean transition time (Monte-Carlo)")
     
     col1, col2 = st.columns([1, 2])
     with col1:
-        n_runs = st.number_input("Monte Carlo runs (N)", min_value=10, max_value=2000, value=500, step=50)
+        n_runs = st.number_input("Monte-Carlo runs (N)", min_value=10, max_value=2000, value=500, step=50)
     
     with col2:
         st.write("") # just to align button

@@ -100,12 +100,12 @@ def equilibriums(p_bar, mu2):
 def set_plot():
     fig, ax = plt.subplots(figsize=(9, 6))
     plt.subplots_adjust(bottom=0.25)
-    line, = ax.plot([], [], color="navy", lw=2, label=r"$V(\Delta S)$")
+    line, = ax.plot([], [], color="navy", lw=2, label="V(ΔS)")
     pt_stable, = ax.plot([], [], "o", color="forestgreen", markersize=8, label="Stable equilibriums")
     pt_unstable, = ax.plot([], [], "o", color="crimson", markersize=8, label="Unstable equilibrium")
 
-    ax.set_xlabel(r"Salinity Difference $\Delta S = S_1 - S_2$ [psu]")
-    ax.set_ylabel(r"Potential $V(\Delta S)$ [$\mathrm{psu^2\,yr^{-1}}$]")
+    ax.set_xlabel("Salinity Difference ΔS = S₁ - S₂ [psu]")
+    ax.set_ylabel("Potential V(ΔS) [psu² yr⁻¹]")
     ax.grid(True, linestyle="--", alpha=0.5)
     ax.legend(loc="upper right")
 
@@ -139,7 +139,7 @@ def update_plot(F_val_yr, mu2, fig, ax, line, pt_stable, pt_unstable):
     pad = 0.1 * (v_max - v_min)
     ax.set_ylim(v_min - pad, v_max + pad)
 
-    ax.set_title(rf"Potential($\bar{{p}}$ = {p.P_bar:.2f}, $\mu$² = {p.mu2:.2f})")
+    ax.set_title(f"Potential (p̄ = {p.P_bar:.2f}, μ² = {p.mu2:.2f})")
     fig.canvas.draw_idle()
 
 # Matplotlib slider
@@ -147,7 +147,7 @@ def set_slider(F_init, callback):
     ax_slider = plt.axes([0.18, 0.1, 0.65, 0.03])
     slider = Slider(
         ax=ax_slider,
-        label=r"$\bar{F}$ [$\mathrm{m\,yr^{-1}}$]",
+        label="F̄ [m yr⁻¹]",
         valmin=0.0,
         valmax=5.0,
         valinit=F_init,
@@ -208,8 +208,8 @@ def time_evolution(F_bar=3.25, dS0=1.0, dt=3.33e-3, N = 300000, seed=None):
 
     ax.plot(time, dS_values, linewidth=0.7, color='firebrick')
     ax.set_xlabel("Time [yr]")
-    ax.set_ylabel(r"Salinity difference $\Delta S$ [psu]")
-    ax.set_title(fr"Graph of $\Delta S$ evolution with gaussian noise ($\bar{{p}}$ = {p.P_bar:.2f}, $\mu$² = {p.mu2:.2f})")
+    ax.set_ylabel("Salinity difference ΔS [psu]")
+    ax.set_title(f"Graph of ΔS evolution with gaussian noise (p̄ = {p.P_bar:.2f}, μ² = {p.mu2:.2f})")
     ax.grid(True, linestyle="--", alpha=0.5)
 
     return fig
