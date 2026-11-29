@@ -15,7 +15,7 @@ plot_choice = st.sidebar.selectbox(
 st.sidebar.divider() 
 st.sidebar.subheader("Parameters")
 
-F_bar = st.sidebar.slider("F̄ [m/yr]", min_value=0.0, max_value=5.0, value=2.93, step=0.01)
+F_bar = st.sidebar.slider("F̄ [m/yr]", min_value=0.0, max_value=5.0, value=3.5, step=0.01)
     
 
 if plot_choice == "Potential / Salinity":
