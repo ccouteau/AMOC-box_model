@@ -22,8 +22,8 @@ if plot_choice == "Potential / Salinity":
     
 
 if plot_choice == "Time evolution": 
-    y0 = st.sidebar.number_input("Condition initiale y0", value=0.2, step=0.05)
-    N = st.sidebar.number_input("Nombre de pas (N)", value=300000, step=50000)
-    
-    fig = time_evolution(F_bar=F_bar, y0=y0, N=int(N))
+    dS0 = st.sidebar.number_input("Initial condition dS0", value=1.0, step=0.2)
+    N = st.sidebar.number_input("Setps (N)", value=300000, step=50000)
+
+    fig = time_evolution(F_bar=F_bar, dS0=dS0, N=int(N))
     st.pyplot(fig)

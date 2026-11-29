@@ -59,11 +59,11 @@ class Params:
     def sigma_P(self) -> float:
       return 3.0 * self.P_bar
 
+    # ratios to switch bewteen adimentional and dimentional (t <-> t', y <-> ΔS and V(y) <-> V(ΔS))
     @property
     def t_d_years(self) -> float:
       return self.t_d / (365.25 * 86400.0)
 
-    # ratios to switch from adimentional to dimentional (y -> ΔS and V(y) -> V(ΔS))
     @property
     def scale_S(self) -> float:
       return (self.alpha_T * self.theta) / self.alpha_S  # Cessi eq. 2.5
@@ -181,33 +181,36 @@ def get_potential_fig(F_val_yr=2.93):
 ## TIME EVOLUTION OF THE SYSTEM ##
 ##################################
 
-rng = np.random.default_rng()
+
 
 ## Basic euler scheme that returns a fig to be plotted
-def time_evolution(F_bar=3.25, y0=0.2, dt=3.33e-3, N = 300000):
-    p.F_bar = F_bar / (365.25 * 86400.0)
-    dS0 = p.scale_S*y0
+def time_evolution(F_bar=3.25, dS0=1.0, dt=3.33e-3, N = 300000):
+    rng = np.random.default_rng(seed=None)
 
-    time = np.linspace(0, N*dt, N+1)
-    values = np.zeros(N+1)
-    values[0] = y0
+    p.F_bar = F_bar / (365.25 * 86400.0)
+    y0 = dS0/p.scale_S
+
+    time_adim = np.linspace(0, N*dt, N+1)
+    y_values = np.zeros(N+1)
+    y_values[0] = y0
 
     noise = rng.normal(0, p.sigma_P, size=N)
 
-    def y_dot(y):
-        return -(1+p.mu2*(y-1)**2)*y + p.P_bar + noise[i] 
     
     for i in range(N):
-        y = values[i]
-        values[i+1] = y + dt*y_dot(y)
+        y = y_values[i]
+        y_values[i+1] = y + dt*(-(1+p.mu2*(y-1)**2)*y + p.P_bar + noise[i] )
         
     fig, ax = plt.subplots(figsize=(9, 5))
 
-    ax.plot(time, values, linewidth=0.7, alpha=0.8, color='firebrick')
-    ax.set_xlabel("time")
-    ax.set_ylabel("y")
-    ax.set_title(fr"Graph of y evolution with gaussian noise ($\mu$² = {p.mu2:.2f}, $\bar{{p}}$ = {p.P_bar:.2f})")
-    
+    time = time_adim*p.t_d_years
+    dS_values = y_values*p.scale_S
+
+    ax.plot(time, dS_values, linewidth=0.7, color='firebrick')
+    ax.set_xlabel("Time [yr]")
+    ax.set_ylabel(r"Salinity difference $\Delta S$ [psu]")
+    ax.set_title(fr"Graph of $\Delta S$ evolution with gaussian noise ($\mu$² = {p.mu2:.2f}, $\bar{{p}}$ = {p.P_bar:.2f})")
+    ax.grid(True, linestyle="--", alpha=0.5)
 
     return fig
 
