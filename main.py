@@ -30,7 +30,7 @@ if plot_choice == "Time evolution":
     fig = time_evolution(F_bar=F_bar, dS0=dS0, N=int(N))
     st.pyplot(fig)
 
-@st.dialog("Physical constants")
+@st.dialog("⚙️ Physical constants (can be edited)")
 def constants_box():
     # getting every constants fgrom p exept f_bar
     constants = {k: v for k, v in asdict(p).items() if k != "F_bar"}
@@ -46,8 +46,10 @@ def constants_box():
     )
     
     # Updating p 
-    for _, row in edited_df.iterrows():
-        setattr(p, row["Constant"], float(row["Value"]))
+    if st.button("Apply", use_container_width=True):
+        for _, row in edited_df.iterrows():
+            setattr(p, row["Constant"], float(row["Value"]))
+        st.rerun()
 
-if st.sidebar.button("⚙️ Constantes physiques", use_container_width=True):
+if st.sidebar.button("⚙️ Physical constants", use_container_width=True):
     constants_box()
