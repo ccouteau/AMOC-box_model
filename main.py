@@ -4,7 +4,7 @@ import numpy as np
 from dataclasses import asdict
 import pandas as pd
 
-from part_2 import p, get_potential_fig, time_evolution
+from part_2 import p, get_potential_fig, time_evolution, monte_carlo
 
 st.sidebar.title("AMOC Box Model (Cessi, P., 1994)")
 plot_choice = st.sidebar.selectbox(
@@ -29,6 +29,29 @@ if plot_choice == "Time evolution":
 
     fig = time_evolution(F_bar=F_bar, dS0=dS0, N=int(N))
     st.pyplot(fig)
+
+
+    # Monte Carlo for mean time
+    st.divider()
+    st.subheader("Mean transition time (Monte Carlo)")
+    
+    col1, col2 = st.columns([1, 2])
+    with col1:
+        n_runs = st.number_input("Monte Carlo runs (N)", min_value=10, max_value=2000, value=500, step=50)
+    
+    with col2:
+        st.write("") # just to align button
+        st.wrtie("")
+        run_mc = st.button("Compute average transition time", use_container_width=True)
+
+    if run_mc:
+        with st.spinner(f"Running {int(n_runs)} simulations..."):
+            try:
+                mean_time = monte_carlo(F_bar=F_bar, N=int(n_runs), max_sim_lenght=int(N))
+                st.success(f"**Mean waiting time :** {mean_time:,.1f} years")
+            except Exception as e:
+                st.error(f"Simulation failed: {e}")
+
 
 @st.dialog("⚙️ Physical constants (can be edited but not advised)")
 def constants_box():
