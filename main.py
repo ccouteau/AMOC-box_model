@@ -13,15 +13,13 @@ plot_choice = st.sidebar.selectbox(
 st.sidebar.divider() 
 st.sidebar.subheader("Parameters")
 
-@st.fragment
-def display_potential():
+    
+
+if plot_choice == "Potential / Salinity":
     F_bar = st.sidebar.slider("F̄ [m/yr]", min_value=0.0, max_value=5.0, value=2.93, step=0.01)
     fig = get_potential_fig(F_bar)
     
     st.pyplot(fig)
-
-if plot_choice == "Potential / Salinity":
-    display_potential()
     
 
 if plot_choice == "Time evolution": 
