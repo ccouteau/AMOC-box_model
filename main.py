@@ -41,7 +41,7 @@ if plot_choice == "Time evolution":
     
     with col2:
         st.write("") # just to align button
-        st.wrtie("")
+        st.write("")
         run_mc = st.button("Compute average transition time", use_container_width=True)
 
     if run_mc:
