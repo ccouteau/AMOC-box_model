@@ -297,4 +297,4 @@ if __name__ == "__main__":
     plot_potential()
     time_evolution()
     plt.show()
-    print(monte_carlo(N = 500))
+    #print(monte_carlo(N = 500))
