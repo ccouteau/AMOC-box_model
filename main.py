@@ -55,7 +55,7 @@ elif F_choice == "Linear (F̄ + αt)":
     p.F_func = lambda t: p.F_linear(t, alpha)
 
 elif F_choice == "Exponential (F̄.eᵝᵗ)":
-    beta_kyr = st.sidebar.number_input("β [kyr⁻¹]", min_value=0.0, max_value=2.0, value=0.005, step=0.001, format="%.4f")
+    beta_kyr = st.sidebar.number_input("β [kyr⁻¹]", min_value=-2.0, max_value=2.0, value=0.005, step=0.001, format="%.4f")
     beta = beta_kyr/(1000.0*year) # 1/s
     p.F_func = lambda t: p.F_exponential(t, beta)
 
