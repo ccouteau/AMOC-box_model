@@ -2,6 +2,7 @@ import numpy as np
 from dataclasses import dataclass
 import matplotlib.pyplot as plt 
 from matplotlib.widgets import Slider
+from collections.abc import Callable
 
 @dataclass
 class Params:
@@ -19,6 +20,28 @@ class Params:
     transport: float = 12e6  # m^3/s      advective transport
     theta: float = 20.0  # °C               prescribed temperature diff
     F_bar: float = 3.25 * 3.168874e-8  # m/s        mean freshwater flux (3.5 m/yr)
+
+    ## The next functions are for when Fbar depends on time
+    F_func: Callable[[float], float] = None 
+
+    def __post_init__(self):              # If no function is chose we keep Fbar as constant
+        if self.F_func is None :
+            self.F_func = self.F_constant  
+
+    def F_constant(self, t):
+        return self.F_bar
+
+    def F_linear(self, t, alpha):
+        return self.F_bar + alpha*t
+
+    def F_exponential(self, t, beta):
+        return self.F_bar*np.exp(beta*t)
+
+    def F_sinusoidal(self, t, A, omega):
+        return self.F_bar + A*np.sin(omega*t)
+    
+    def P_func(self, t: float) -> float:
+        return self.F_to_P * self.F_func(t)
 
     # Derivated valued 
     @property
@@ -42,14 +65,18 @@ class Params:
       return self.t_d / self.t_a
 
     @property
-    def P_bar(self) -> float:
-      return (
-          self.F_bar
-          * self.alpha_S
+    def F_to_P(self):
+       return(
+          self.alpha_S
           * self.S_0
           * self.t_d
           / (self.alpha_T * self.theta * self.H)
       )
+
+
+    @property
+    def P_bar(self) -> float:
+      return self.F_bar*self.F_to_P
 
     @property
     def sigma_F(self) -> float:
@@ -96,8 +123,9 @@ def equilibriums(p_bar, mu2):
 ## PLOTTING THE POTENTIAL ##    
 ############################     
 
-#Setting up the plot
+
 def set_plot():
+    """ Generates the plot for local execution """
     fig, ax = plt.subplots(figsize=(9, 6))
     plt.subplots_adjust(bottom=0.25)
     line, = ax.plot([], [], color="navy", lw=2, label="V(ΔS)")
@@ -111,9 +139,9 @@ def set_plot():
 
     return fig, ax, line, pt_stable, pt_unstable
 
-# Updating the plot when Fbar changes (with the slider defined next)
-def update_plot(F_val_yr, mu2, fig, ax, line, pt_stable, pt_unstable):
 
+def update_plot(F_val_yr, mu2, fig, ax, line, pt_stable, pt_unstable):
+    """ Updating the plot for a new F_bar value """
     p.F_bar = F_val_yr / (365.25 * 86400.0)
 
     # Setting plot scale
@@ -142,8 +170,9 @@ def update_plot(F_val_yr, mu2, fig, ax, line, pt_stable, pt_unstable):
     ax.set_title(f"Potential (p̄ = {p.P_bar:.2f}, μ² = {p.mu2:.2f})")
     fig.canvas.draw_idle()
 
-# Matplotlib slider
+
 def set_slider(F_init, callback):
+    """ Setting the matplotlib slider for local execution"""
     ax_slider = plt.axes([0.18, 0.1, 0.65, 0.03])
     slider = Slider(
         ax=ax_slider,
@@ -156,8 +185,9 @@ def set_slider(F_init, callback):
     slider.on_changed(callback)
     return slider
 
-# Plotting everything and defining slider callback
+
 def plot_potential():
+    """ Plotting the potential for local execution"""
     F_init = 2.93 
     fig, ax, line, pt_stable, pt_unstable = set_plot()
 
@@ -168,8 +198,8 @@ def plot_potential():
     plt.show()
 
 
-#### This is just to be used in the main.py window ####
 def get_potential_fig(F_val_yr=2.93):
+    """ Returns the potential figure to display with streamlit """
     fig, ax, line, pt_stable, pt_unstable = set_plot()
     plt.subplots_adjust(bottom=0.15) 
     update_plot(F_val_yr, p.mu2, fig, ax, line, pt_stable, pt_unstable)
@@ -182,9 +212,8 @@ def get_potential_fig(F_val_yr=2.93):
 ##################################
 
 
-
-## Basic euler scheme that returns a fig to be plotted
 def time_evolution(F_bar=3.25, dS0=1.0, dt=3.33e-3, N = 300000, seed=None):
+    """ Basic euler scheme that returns a fig to be plotted """
     rng = np.random.default_rng(seed)
 
     p.F_bar = F_bar / (365.25 * 86400.0)
@@ -198,8 +227,11 @@ def time_evolution(F_bar=3.25, dS0=1.0, dt=3.33e-3, N = 300000, seed=None):
 
     
     for i in range(N):
+        t_sec = time_adim[i]*p.t_d
+        P_t = p.P_func(t_sec)
+
         y = y_values[i]
-        y_values[i+1] = y + dt*(-(1+p.mu2*(y-1)**2)*y + p.P_bar + noise[i] )
+        y_values[i+1] = y + dt*(-(1+p.mu2*(y-1)**2)*y + P_t + noise[i] )
         
     fig, ax = plt.subplots(figsize=(9, 5))
 
@@ -221,6 +253,7 @@ def time_evolution(F_bar=3.25, dS0=1.0, dt=3.33e-3, N = 300000, seed=None):
 ##################################
 
 def time_of_transition(F_bar=3.25, dt=3.33e-3, N = 300000, seed=None):
+    """ Simulate until there is a phase transition and returns the time it took"""
     rng = np.random.default_rng(seed)
 
     p.F_bar = F_bar / (365.25 * 86400.0)
@@ -239,18 +272,19 @@ def time_of_transition(F_bar=3.25, dt=3.33e-3, N = 300000, seed=None):
     noise = rng.normal(0, p.sigma_P, size=N)
     
     for i in range(N):
+        t_sec = time_adim[i]*p.t_d
+        P_t = p.P_func(t_sec)
+
         y = y_values[i]
-        y_values[i+1] = y + dt * (-(1+p.mu2*(y-1)**2)*y + p.P_bar + noise[i])
+        y_values[i+1] = y + dt * (-(1+p.mu2*(y-1)**2)*y + P_t + noise[i])
 
         if y >= eqs[2] - (eqs[2] - eqs[1])/3 :   # for now i check if y went behind a certain point of the potential gap 
            return time_adim[i]*p.t_d_years
     
-    raise RecursionError("Can't have quilibrium with theses values of F̄ and mu or this lenght of simulation")
-
-    
+    return np.nan
 
 def monte_carlo(F_bar=3.25, dt=3.33e-3, N = 100, max_sim_lenght = 300000):
-   
+    """ Runs N simulations for the time of transition and returns the mean transitionning time """
     total_time = 0
     for i in range(N):
       time_i = time_of_transition(F_bar=F_bar, dt=dt, N=max_sim_lenght)

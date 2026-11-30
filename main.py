@@ -5,7 +5,7 @@ from dataclasses import asdict
 import pandas as pd
 
 from part_2 import p, get_potential_fig, time_evolution, monte_carlo
-
+year = 365.25*86400.0
 
 #####  CHOOSING MODEL DESCRIPTION  #####
 
@@ -25,36 +25,51 @@ st.sidebar.markdown(  # Copié collé de gemini #
 
 st.sidebar.subheader("Model description")
 
-## Choosing F̄ as constant or time-dependent for question 3 ##
-F_choice = st.sidebar.selectbox(
-    "F(t)",
-    ["Constant (F̄)", "Linear (F̄ + αt)", "Exponential (F̄.eᵝᵗ)", "Sinusoidal (F̄ + A.sin(ωt))"]
-)
-    
-if F_choice == "Constant (F̄)":
-    pass
-
-elif F_choice == "Linear (F̄ + αt)":
-    alpha_kyr = st.sidebar.number_input("α [m yr⁻¹ kyr⁻¹]", min_value=-0.2, max_value=0.2, value=0.003, step=0.001, format="%.3f")
-    alpha = alpha_kyr/1000.0
-
-elif F_choice == "Exponential (F̄.eᵝᵗ)":
-    beta = st.sidebar.number_input("β [yr⁻¹]", min_value=0.0, max_value=2.0, value=0.5, step=0.05)
-
-elif F_choice == "Sinusoidal (F̄ + A.sin(ωt))":
-    A = st.sidebar.number_input("A [m yr⁻¹]", min_value=0.5, max_value=6.0, value=1.5, step=0.2)
-    T_kyr = st.sidebar.number_input("Period T [kyr]", min_value=0.01, max_value=150.0, value=10.0, step=0.02)
-    omega = 2*np.pi/(T_kyr * 1000.0)
-
-else:
-    raise ValueError("String must be included in st.numberinput")
-
-
 ## Choosing to plot the potential or the time volution ##
 plot_choice = st.sidebar.selectbox(
     "Plot",
     ["Potential / Salinity", "Time evolution"]
 )
+
+
+## Choosing F̄ as constant or time-dependent for question 3 ##
+if plot_choice == "Potential / Salinity":
+    F_choice = "Constant (F̄)"
+
+elif plot_choice == "Time evolution":
+    F_choice = st.sidebar.selectbox(
+        "F(t)",
+        ["Constant (F̄)", "Sinusoidal (F̄ + A.sin(ωt))", "Linear (F̄ + αt)", "Exponential (F̄.eᵝᵗ)"]
+    )
+
+else:
+    raise ValueError("String must be included in st.numberinput")
+
+if F_choice == "Constant (F̄)":
+    p.F_func = lambda t: p.F_constant(t)
+
+elif F_choice == "Linear (F̄ + αt)":
+    alpha_kyr = st.sidebar.number_input("α [m yr⁻¹ kyr⁻¹]", min_value=-0.2, max_value=0.2, value=0.002, step=0.0002, format="%.4f")
+    alpha = alpha_kyr/(1000.0*(year)**2) # m/s²
+
+    p.F_func = lambda t: p.F_linear(t, alpha)
+
+elif F_choice == "Exponential (F̄.eᵝᵗ)":
+    beta_kyr = st.sidebar.number_input("β [kyr⁻¹]", min_value=0.0, max_value=2.0, value=0.005, step=0.001, format="%.4f")
+    beta = beta_kyr/(1000.0*year) # 1/s
+    p.F_func = lambda t: p.F_exponential(t, beta)
+
+elif F_choice == "Sinusoidal (F̄ + A.sin(ωt))":
+    A_yr = st.sidebar.number_input("A [m yr⁻¹]", min_value=0.5, max_value=6.0, value=1.5, step=0.2)
+    T_kyr = st.sidebar.number_input("Period T [kyr] (try 0.05 = 50yr !)", min_value=0.01, max_value=150.0, value=10.0, step=2.0)
+    
+    omega = 2*np.pi/(T_kyr*1000.0*year) # rad/s
+    A = A_yr/year
+    p.F_func = lambda t: p.F_sinusoidal(t, A, omega)
+
+else:
+    raise ValueError("String must be included in st.numberinput")
+
 
 st.sidebar.divider() 
 st.sidebar.subheader("Parameters")
@@ -102,7 +117,7 @@ if plot_choice == "Time evolution":
 @st.dialog("⚙️ Physical constants (can be edited but not advised)")
 def constants_box():
     # getting every constants fgrom p exept f_bar
-    constants = {k: v for k, v in asdict(p).items() if k != "F_bar"}
+    constants = {k: v for k, v in asdict(p).items() if k not in ("F_bar", "F_func")}
     
     df_params = pd.DataFrame( list(constants.items()), columns=["Constant", "Value"] ) # creating a dataframe with the constants to put on the table
     
