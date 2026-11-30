@@ -1,3 +1,26 @@
+# {EMOJI} {PROJECT_NAME}
+
+
+</div>
+
+> {Project philosophy or concept in 1–2 sentences. Why does this exist? What problem does it solve?}
+
+<div align="center">
+  <img src="{preview.png}" width="600" alt="{Project name} preview">
+  <br><br>
+  <a href="#-quick-start">Quick Start</a> · <a href="#-features">Features</a> · <a href="#-tech-stack">Tech Stack</a> · <a href="#-roadmap">Roadmap</a>
+</div>
+
+---
+
+## 💡 Concept
+
+{Expanded explanation of the idea. What makes this project unique? Who is it for?}
+
+---
+
+
+
 This repository is made for the personnal project of the course LPHYS2162 - Introduction to the physics of the climate system and its modelling
 ###############################################################################################################################################
 
