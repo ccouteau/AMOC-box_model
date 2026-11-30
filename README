@@ -1,3 +1,13 @@
-Multiple equilibria and abrupt changes of the oceanic thermohaline circulation
-Personal work
-LPHYS2162– Academic year 2026–2027
+This repository is made for the personnal project of the course LPHYS2162 - Introduction to the physics of the climate system and its modelling
+###############################################################################################################################################
+
+Title : 
+  Multiple equilibria and abrupt changes of the oceanic thermohaline circulation
+    Personal work
+    LPHYS2162– Academic year 2026–2027
+
+Infos : 
+  The project is made to answer the questions and complete the tasks of listed in documents\LPHYS2162_Project_2026.pdf
+  
+  Everything can be seen on https://amoc-boxmodel-cessi.streamlit.app/
+  Launching part_2.py can be nice to see fluid transitions in the potential as the slider for the value of F̄ is updated continuously in the matplotlib interface.
