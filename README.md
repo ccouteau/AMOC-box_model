@@ -18,4 +18,5 @@
 Everything can be seen on https://amoc-boxmodel-cessi.streamlit.app/
 
 Launching part_2.py can be nice to see fluid transitions in the potential as the slider for the value of F̄ is updated continuously in the matplotlib interface.
+
 ---
