@@ -287,7 +287,7 @@ def monte_carlo(F_bar=3.25, dt=3.33e-3, N = 100, max_sim_lenght = 300000):
     """ Runs N simulations for the time of transition and returns the mean transitionning time """
     total_time = 0
     for i in range(N):
-      time_i = time_of_transition(F_bar=F_bar, dt=dt, N=max_sim_lenght)
+      time_i = time_of_transition(F_bar=F_bar, dt=dt, N=max_sim_lenght, seed=None)
       total_time += time_i
 
     return total_time/N

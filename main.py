@@ -61,7 +61,7 @@ elif F_choice == "Exponential (F̄.eᵝᵗ)":
 
 elif F_choice == "Sinusoidal (F̄ + A.sin(ωt))":
     A_yr = st.sidebar.number_input("A [m yr⁻¹]", min_value=0.5, max_value=6.0, value=1.5, step=0.2)
-    T_kyr = st.sidebar.number_input("Period T [kyr] (try 0.05 = 50yr !)", min_value=0.01, max_value=150.0, value=10.0, step=2.0)
+    T_kyr = st.sidebar.number_input("Period T [kyr] (try low like 0.05 kyr !)", min_value=0.01, max_value=150.0, value=10.0, step=2.0)
     
     omega = 2*np.pi/(T_kyr*1000.0*year) # rad/s
     A = A_yr/year
@@ -88,7 +88,13 @@ if plot_choice == "Time evolution":
     dS0 = st.sidebar.number_input("Initial condition ΔS0", value=1.0, step=0.2)
     N = st.sidebar.number_input("Setps (N)", value=300000, step=50000)
 
-    fig = time_evolution(F_bar=F_bar, dS0=dS0, N=int(N))
+    toggle_seed = st.toggle("Constant seed for Gaussian noise (useful for comparisons)", value = False)
+    if toggle_seed : 
+        seed = 67
+    if not toggle_seed :
+        seed = None
+
+    fig = time_evolution(F_bar=F_bar, dS0=dS0, N=int(N), seed=seed)
     st.pyplot(fig)
 
 
