@@ -9,16 +9,10 @@
 # Multiple equilibria and abrupt changes of the oceanic thermohaline circulation
 # Personal work of LPHYS2162 – Academic year 2026–2027
     
-![{Tech1}](https://img.shields.io/badge/{Tech1}-{Version}-{Color}?style=for-the-badge&logo={logo}&logoColor=white)
-![{Tech2}](https://img.shields.io/badge/{Tech2}-{Version}-{Color}?style=for-the-badge&logo={logo}&logoColor=white)
-![License](https://img.shields.io/badge/License-CC_BY--SA_4.0-lightgrey?style=for-the-badge)
 
 **This project is made to answer the questions and complete the tasks of listed in documents\LPHYS2162_Project_2026.pdf**
 
 </div>
-
-> {This project is made to answer the questions and complete the tasks of listed in documents\LPHYS2162_Project_2026.pdf}
-
 <div align="center">
   <img src="{preview.png}" width="600" alt="{Project name} preview">
   <br><br>
