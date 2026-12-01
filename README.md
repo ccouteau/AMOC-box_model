@@ -12,17 +12,10 @@
 
 **This project is made to answer the questions and complete the tasks of listed in documents\LPHYS2162_Project_2026.pdf**
 
-</div>
-<div align="center">
-  <img src="{preview.png}" width="600" alt="{Project name} preview">
-  <br><br>
-  <a href="#-quick-start">Quick Start</a> · <a href="#-features">Features</a> · <a href="#-tech-stack">Tech Stack</a> · <a href="#-roadmap">Roadmap</a>
-</div>
-
----
 
 ## 💡 Concept
 
 Everything can be seen on https://amoc-boxmodel-cessi.streamlit.app/
+
 Launching part_2.py can be nice to see fluid transitions in the potential as the slider for the value of F̄ is updated continuously in the matplotlib interface.
 ---
