@@ -10,10 +10,8 @@
 # Personal work of LPHYS2162 – Academic year 2026–2027
     
 
-**This project is made to answer the questions and complete the tasks of listed in documents\LPHYS2162_Project_2026.pdf**
+**This project is made to answer the questions and complete the tasks listed in documents\LPHYS2162_Project_2026.pdf**
 
-
-## 💡 Concept
 
 Everything can be seen on https://amoc-boxmodel-cessi.streamlit.app/
 
