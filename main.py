@@ -4,13 +4,13 @@ import numpy as np
 from dataclasses import asdict
 import pandas as pd
 
-from part_2 import p, get_potential_fig, time_evolution, monte_carlo
-year = 365.25*86400.0
+from utils import *
+
 
 #####  CHOOSING MODEL DESCRIPTION  #####
 
 ## Title with article hypertext link ##
-st.sidebar.markdown(  # Copié collé de gemini #
+st.sidebar.markdown(  # Copy-paste from gemini #
     """
     <h2 style="margin-bottom: 0;">
         <a href="https://doi.org/10.1175/1520-0485(1994)024%3C1911:ASBMOS%3E2.0.CO;2" 
@@ -25,46 +25,62 @@ st.sidebar.markdown(  # Copié collé de gemini #
 
 st.sidebar.subheader("Model description")
 
-## Choosing to plot the potential or the time volution ##
-plot_choice = st.sidebar.selectbox(
-    "Plot",
-    ["Potential / Salinity", "Time evolution"]
+noise1, noise2 = "No noise (part 1)", "Gaussian (part 2)"
+plot1_1, plot1_2 = "Residual for equilibria (1.1-2)", "Time evolution (1.3)"
+plot2_1, plot2_2 = "Potential / Salinity (2.1)", "Time evolution (2.2-3)"
+# Choosing bewteen part 1 or part 2 (without noise por with noise)
+noise_choie = st.sidebar.selectbox(
+    "Stochastic noise",
+    [noise1, noise2]
 )
 
+if noise_choie == "No noise (part 1)":
+    plot_choice = st.sidebar.selectbox(
+        "Plot",
+        [plot1_1, plot1_2]
+    )
 
-## Choosing F̄ as constant or time-dependent for question 3 ##
-if plot_choice == "Potential / Salinity":
-    F_choice = "Constant (F̄)"
-
-elif plot_choice == "Time evolution":
-    F_choice = st.sidebar.selectbox(
-        "F(t)",
-        ["Constant (F̄)", "Sinusoidal (F̄ + A.sin(ωt))", "Linear (F̄ + αt)", "Exponential (F̄.eᵝᵗ)"]
+elif noise_choie == "Gaussian (part 2)":
+    plot_choice = st.sidebar.selectbox(
+        "Plot",
+        [plot2_1, plot2_2]
     )
 
 else:
     raise ValueError("String must be included in st.numberinput")
 
+
+## Choosing F̄ as constant or time-dependent for question 3 ##
+
+if plot_choice == plot2_2:
+    F_choice = st.sidebar.selectbox(
+        "F(t)",
+        ["Constant (F̄)", "Sinusoidal (F̄ + A.sin(ωt))", "Linear (F̄ + αt)", "Exponential (F̄.eᵝᵗ)"]
+    )
+
+else: F_choice = "Constant (F̄)"
+
+
 if F_choice == "Constant (F̄)":
     p.F_func = lambda t: p.F_constant(t)
 
 elif F_choice == "Linear (F̄ + αt)":
-    alpha_kyr = st.sidebar.number_input("α [m yr⁻¹ kyr⁻¹]", min_value=-0.2, max_value=0.2, value=0.002, step=0.0002, format="%.4f")
-    alpha = alpha_kyr/(1000.0*(year)**2) # m/s²
+    alpha_kyr = st.sidebar.number_input("α [m yr⁻¹ / kyr]", min_value=-0.2, max_value=0.2, value=0.002, step=0.0002, format="%.4f")
+    alpha = alpha_kyr/(1000.0*(p.year)**2) # m/s²
 
     p.F_func = lambda t: p.F_linear(t, alpha)
 
 elif F_choice == "Exponential (F̄.eᵝᵗ)":
     beta_kyr = st.sidebar.number_input("β [kyr⁻¹]", min_value=-2.0, max_value=2.0, value=0.005, step=0.001, format="%.4f")
-    beta = beta_kyr/(1000.0*year) # 1/s
+    beta = beta_kyr/(1000.0*p.year) # 1/s
     p.F_func = lambda t: p.F_exponential(t, beta)
 
 elif F_choice == "Sinusoidal (F̄ + A.sin(ωt))":
     A_yr = st.sidebar.number_input("A [m yr⁻¹]", min_value=0.5, max_value=6.0, value=1.5, step=0.2)
     T_kyr = st.sidebar.number_input("Period T [kyr] (try low like 0.05 kyr !)", min_value=0.01, max_value=150.0, value=10.0, step=2.0)
     
-    omega = 2*np.pi/(T_kyr*1000.0*year) # rad/s
-    A = A_yr/year
+    omega = 2*np.pi/(T_kyr*1000.0*p.year) # rad/s
+    A = A_yr/p.year
     p.F_func = lambda t: p.F_sinusoidal(t, A, omega)
 
 else:
@@ -79,14 +95,33 @@ F_bar = st.sidebar.slider("F̄ [m/yr]", min_value=0.0, max_value=5.0, value=3.25
 
 #####  PLOTTING  #####
 
-if plot_choice == "Potential / Salinity":
+if plot_choice == plot1_1 :
+    fig = get_residual_fig(F_bar)
+    st.pyplot(fig)
+
+    st.divider()
+    st.subheader("Critical F values")
+
+    messages = find_critical_F()
+    for msg in messages:
+        st.write(msg)
+
+if plot_choice == plot1_2:
+    dS0 = st.sidebar.slider("Initial condition ΔS0 [psu]", min_value=0.5, max_value=6.5, value=2.8, step=0.2)
+    N = st.sidebar.number_input("Setps (N)", min_value=100, max_value=100000, value=1000, step=100)
+
+    fig = time_evolution(F_bar=F_bar, dS0=dS0, N=int(N), noise=False)
+    st.pyplot(fig)
+
+
+if plot_choice == plot2_1:
     fig = get_potential_fig(F_bar)
     st.pyplot(fig)
     
 
-if plot_choice == "Time evolution": 
-    dS0 = st.sidebar.number_input("Initial condition ΔS0", value=1.0, step=0.2)
-    N = st.sidebar.number_input("Setps (N)", value=300000, step=50000)
+if plot_choice == plot2_2: 
+    dS0 = st.sidebar.number_input("Initial condition ΔS0 [psu]", value=1.0, step=0.2)
+    N = st.sidebar.number_input("Setps (N)",min_value=1000, max_value=int(1e6), value=300000, step=50000)
 
     toggle_seed = st.toggle("Constant seed for Gaussian noise (useful for comparisons)", value = False)
     if toggle_seed : 
