@@ -1,3 +1,4 @@
+import importlib
 import streamlit as st
 import matplotlib.pyplot as plt
 import numpy as np
@@ -98,6 +99,8 @@ F_bar = st.sidebar.slider("F̄ [m/yr]", min_value=0.0, max_value=5.0, value=3.25
 if plot_choice == plot1_1 :
     fig = get_residual_fig(F_bar)
     st.pyplot(fig)
+    plt.close(fig)
+    st.write(r"$R(Δρ) = Δρ - (α_SΔS - α_TΔT)$ is the residual between any value of $Δρ$ and its definition (Cessi. 2.1). Its zeros are the solutions of the system ; a positive slope means stable solution and a negative slope means unstable solution")
 
     st.divider()
     st.subheader("Critical F values")
@@ -112,11 +115,13 @@ if plot_choice == plot1_2:
 
     fig = time_evolution(F_bar=F_bar, dS0=dS0, N=int(N), noise=False)
     st.pyplot(fig)
+    plt.close(fig)
 
 
 if plot_choice == plot2_1:
     fig = get_potential_fig(F_bar)
     st.pyplot(fig)
+    plt.close(fig)
     
 
 if plot_choice == plot2_2: 
@@ -131,29 +136,42 @@ if plot_choice == plot2_2:
 
     fig = time_evolution(F_bar=F_bar, dS0=dS0, N=int(N), seed=seed)
     st.pyplot(fig)
+    plt.close(fig)
 
 
     # Monte Carlo for mean time
     st.divider()
-    st.subheader("Mean transition time (Monte-Carlo)")
-    
-    col1, col2 = st.columns([1, 2])
-    with col1:
-        n_runs = st.number_input("Monte-Carlo runs (N)", min_value=10, max_value=2000, value=500, step=50)
-    
-    with col2:
-        st.write("") # just to align button
-        st.write("")
-        run_mc = st.button("Compute average transition time", use_container_width=True)
 
-    if run_mc:
-        with st.spinner(f"Running {int(n_runs)} simulations..."):
-            try:
-                mean_time = monte_carlo(F_bar=F_bar, N=int(n_runs), max_sim_lenght=int(N))
-                st.success(f"**Mean waiting time :** {mean_time:,.1f} years")
-            except Exception as e:
-                st.error(f"Simulation failed: {e}")
+    @st.fragment # To stop plots from refreshing each time
+    def monte_refresh(F_bar, N):
+        st.subheader("Mean transition time (Cessi 4.9)")
+        try:
+            th_time, D, v_b = theoretical_average(F_bar=F_bar)
+            st.success(f"**Expected mean waiting time :** {th_time:,.1f} years")
+            st.write(rf"Here $D = {D:.2f}$ and $V(y_b) = {v_b:.2f}$. The calculation is true as long as $D << V(y_b)$")
+        except Exception as e:
+            st.error(e)
+        
 
+        st.subheader("Mean transition time (Monte-Carlo)")
+
+        col1, col2 = st.columns([1, 2])
+        with col1:
+            n_runs = st.number_input("Monte-Carlo runs (N)", min_value=10, max_value=2000, value=500, step=50)
+
+        with col2:
+            st.write("") # just to align button
+            st.write("")
+            run_mc = st.button("Compute average transition time from A to C", use_container_width=True)
+
+        if run_mc:
+            with st.spinner(f"Running {int(n_runs)} simulations..."):
+                try:
+                    mean_time, n_trans = new_monte_carlo(F_bar=F_bar, N=int(n_runs), max_sim_lenght=int(N))
+                    st.success(f"**Mean waiting time :** {mean_time:,.1f} years\nFor {n_trans}/{n_runs} simulations that transitionned")
+                except Exception as e:
+                    st.error(f"Simulation failed: {e}")
+    monte_refresh(F_bar, N)
 
 @st.dialog("⚙️ Physical constants (can be edited but not advised)")
 def constants_box():

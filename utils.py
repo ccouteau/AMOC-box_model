@@ -10,13 +10,14 @@ __all__ = [
     "find_critical_F",
     "get_potential_fig",
     "time_evolution",
-    "monte_carlo",
+    "new_monte_carlo",
+    "theoretical_average",
 ]
 
 @dataclass
 class Params:
     ## Physical/geometric constants ##
-    year = 365.25*86400.0
+    year: float = 365.25*86400.0
     alpha_S: float = 0.75e-3  # psu^(-1)   haline expansion coeff
     alpha_T: float = 0.17e-3  # °C^(-1)    thermal expansion coeff
     rho_0: float = 1029.0  # kg/m^3
@@ -138,7 +139,7 @@ p = Params()
 
 
 def get_residual_fig(F_val_yr=3.25):
-    """ Plot residual R(Δρ) for a given F [m/year] and return the figure."""
+    """ Plot residual R(Δρ) for a given F [m yr⁻¹] and return the figure."""
 
     scale_rho = p.alpha_T * p.theta
 
@@ -158,17 +159,17 @@ def get_residual_fig(F_val_yr=3.25):
 
     # Create the plot
     fig, ax = plt.subplots()
+    ax.grid(linestyle="--", alpha=0.5)
+    ax.axhline(0, linestyle="--", color="k")
     ax.plot(x, R)
-    ax.axhline(0, color="k")
 
-    ax.set_xlim(-1.2 * scale_rho, 1.0 * scale_rho)
+    ax.set_xlim(-1.2 * scale_rho, 0.7 * scale_rho)
     ax.set_ylim(-0.5 * scale_rho, 0.5 * scale_rho)
 
-    ax.set_xlabel("Δρ")
-    ax.set_ylabel("Residual")
-    ax.set_title(f"F = {F_val_yr} m/year")
-    ax.grid()
-
+    ax.set_xlabel("Δρ = ρ/ρ₀ - 1 [-]")
+    ax.set_ylabel("R(Δρ)")
+    ax.set_title(f"Residual of Δρ for F = {F_val_yr} [m yr⁻¹]")
+    
     # Label the intersections
     for n, i in enumerate(indices):
         ax.annotate(
@@ -205,10 +206,10 @@ def find_critical_F():
 
         if number_roots != previous_count:
             if previous_count is None:
-                messages.append(f"**F = {F:.2f} m/year:** {number_roots} intersection(s)")
+                messages.append(f"**F = {F:.2f} [m yr⁻¹]:** {number_roots} intersection(s)")
             else:
                 messages.append(
-                    f"**Between F = {previous_F:.2f} and F = {F:.2f} m/year:** "
+                    f"**Between F = {previous_F:.2f} and F = {F:.2f} [m yr⁻¹]:** "
                     f"change from {previous_count} to {number_roots} intersection(s)"
                 )
 
@@ -238,8 +239,12 @@ def run_part1():
 def potential(y, p_bar, mu2): 
     return mu2*((y**4)/4 - 2*(y**3)/3 + (y**2)/2) + (y**2)/2 - p_bar*y  # Cessi eq. 2.9
 
-# Checking equilibriums of V(y) by taking the real roots of its derivative 
+def d2_potential(y, mu2):
+  """Second deriavtive of the potential V_yy(y)."""
+  return mu2 * (3.0 * y**2 - 4.0 * y + 1.0) + 1.0
+
 def equilibriums(p_bar, mu2):
+    """Returns equilibriums of V(y) in adimentional unit (y) """
     coeffs = [mu2, -2*mu2, mu2 + 1, -p_bar]  # coeff vor dV/dy
     roots = np.roots(coeffs) 
     real_y = np.sort(roots[np.isclose(roots.imag, 0.0)].real)
@@ -352,7 +357,7 @@ def time_evolution(F_bar=3.25, dS0=1.0, dt=3.33e-3, N = 300000, noise = True, se
 
     if noise:
         noise_array = rng.normal(0, p.sigma_P, size=N)
-        noise_text = f"under stochastic forcing $\sigma_F$ = 3F̄"
+        noise_text = rf"under stochastic forcing $\sigma_F$ = 3F̄ "
     if not noise:
         noise_array = np.zeros(N+1)
         noise_text = ""
@@ -369,11 +374,18 @@ def time_evolution(F_bar=3.25, dS0=1.0, dt=3.33e-3, N = 300000, noise = True, se
     time = time_adim*p.t_d_years 
     dS_values = y_values*p.scale_S
 
+    eqs, is_stable = equilibriums(p.P_bar, p.mu2)
+
+    dS_eqs = eqs*p.scale_S
+    ax.hlines(y=dS_eqs[is_stable], xmin=0, xmax=time[-1], linestyles="--", colors="forestgreen", alpha = 0.7, label="Stable equilibria")
+    ax.hlines(y=dS_eqs[~is_stable], xmin=0, xmax=time[-1], linestyles="--", colors="crimson", alpha = 0.7, label="Unstable equilibria")
+    ax.grid(True, linestyle="--", alpha=0.5)
+    
     ax.plot(time, dS_values, linewidth=0.7, color='firebrick')
     ax.set_xlabel("Time [yr]")
     ax.set_ylabel("Salinity difference ΔS [psu]")
-    ax.set_title(f"Time evolution of ΔS {noise_text} (F̄ = {p.F_bar*p.year:.2f}, p̄ = {p.P_bar:.2f}, μ² = {p.mu2:.2f})")
-    ax.grid(True, linestyle="--", alpha=0.5)
+    ax.set_title(f"Time evolution of ΔS {noise_text} (F̄ = {p.F_bar*p.year:.2f} [m yr⁻¹], p̄ = {p.P_bar:.2f}, μ² = {p.mu2:.2f})")
+    ax.legend(loc="best")
 
     return fig
 
@@ -383,12 +395,11 @@ def time_evolution(F_bar=3.25, dS0=1.0, dt=3.33e-3, N = 300000, noise = True, se
 def time_of_transition(F_bar=3.25, dt=3.33e-3, N = 300000, seed=None):
     """ Simulate until there is a phase transition and returns the time it took"""
     rng = np.random.default_rng(seed)
-
     p.F_bar = F_bar / (p.year)
 
     eqs, is_stable = equilibriums(p.P_bar, p.mu2)
     if len(eqs) != 3 or not (is_stable[0] and is_stable[2]):
-        raise RecursionError("Can't have quilibrium with theses values of F̄ and mu")
+        raise ValueError("The system does not have two stable equilibria for these parameters.")
 
     y0 = eqs[0]  # we take the first equilibrium as a starting point
   
@@ -414,12 +425,83 @@ def time_of_transition(F_bar=3.25, dt=3.33e-3, N = 300000, seed=None):
 def monte_carlo(F_bar=3.25, dt=3.33e-3, N = 100, max_sim_lenght = 300000):
     """ Runs N simulations for the time of transition and returns the mean transitionning time """
     total_time = 0
+    n_trans = 0
     for i in range(N):
       time_i = time_of_transition(F_bar=F_bar, dt=dt, N=max_sim_lenght, seed=None)
-      total_time += time_i
+      if np.isfinite(time_i):
+        total_time += time_i
+        n_trans += 1
+    
+    mean_time = total_time / n_trans if n_trans > 0 else np.nan
+    return mean_time , n_trans
 
-    return total_time/N
 
+def new_monte_carlo(F_bar=3.25, dt=3.33e-3, N = 100, max_sim_lenght = 300000, seed=None):
+    """ Runs N simulations for the time of transition and returns the mean transitionning time""" # but more efficient since it was takig a longg time
+    rng = np.random.default_rng(seed)
+    p.F_bar = F_bar / (p.year)
+
+    eqs, is_stable = equilibriums(p.P_bar, p.mu2)
+    if len(eqs) != 3 or not (is_stable[0] and is_stable[2]):
+        raise ValueError("The system does not have two stable equilibria for these parameters.")
+    
+    # we dont want to call @property each time
+    mu2 = p.mu2
+    sigma_P = p.sigma_P
+    t_d = p.t_d
+    t_d_years = p.t_d_years
+    P_func = p.P_func
+    threshold = eqs[2] - (eqs[2] - eqs[1]) / 3.0
+
+    y = np.full(N, eqs[0], dtype = np.float64)  # we deal with all simulation at the same time in an array
+    active_indices = np.arange(N)
+
+    steps = [] #list of number of steps for each simulation 
+
+    for i in range(max_sim_lenght):
+        n_active = len(active_indices)
+        if n_active == 0:
+            break
+        noise = rng.normal(0, p.sigma_P, n_active) # only generate the noise that we use
+
+        t_sec = i*dt*t_d
+        P_t = P_func(t_sec)
+
+        y_act = y[active_indices]
+        y_act += dt*(-(1 + mu2*(y_act - 1)**2) * y_act + P_t + noise)
+        y[active_indices] = y_act
+
+        crossed = y_act >= threshold
+        if np.any(crossed):
+            n_crossed = np.sum(crossed)
+            steps.extend([i]*n_crossed)   # we ad thecurrent step, n_crossed times
+            active_indices = active_indices[~crossed]
+    n_trans = len(steps)
+    mean_time = np.mean(steps)*dt*t_d_years
+
+    if n_trans == 0:
+       return np.nan, 0
+    
+    return mean_time, n_trans
+
+def theoretical_average(F_bar=3.25, dt=3.33e-3):
+    p.F_bar = F_bar/p.year
+
+    eqs, is_stable = equilibriums(p.P_bar, p.mu2)
+    if len(eqs) != 3 :
+        raise ValueError("System is not bistable for these parameters")
+
+    y_a, y_b = eqs[0], eqs[1]
+
+    V_a = potential(y_a, p.P_bar, p.mu2)
+    V_b = potential(y_b, p.P_bar, p.mu2)
+    V_yy_a = d2_potential(y_a, p.mu2)
+    V_yy_b = d2_potential(y_b, p.mu2)
+
+    D = 0.5 * (p.sigma_P**2) * dt   # (Cessi eq. 4.5)
+
+    t_adim = (2 * np.pi / np.sqrt(-V_yy_a * V_yy_b) * np.exp((V_b - V_a) / D)) 
+    return t_adim*p.t_d_years, D, V_b-V_a
 
 if __name__ == "__main__":
     run_part1()
