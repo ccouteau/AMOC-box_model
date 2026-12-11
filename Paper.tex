@@ -1,0 +1,278 @@
+\documentclass{article}
+\usepackage{amsmath}
+\usepackage{amssymb}
+\usepackage{siunitx}
+\usepackage{graphicx}
+\usepackage{subcaption}
+\usepackage{booktabs}
+\usepackage{epstopdf}
+\usepackage[utf8]{inputenc}
+\usepackage{geometry} 
+\usepackage{placeins}
+\usepackage{xspace}
+\geometry{left=2.5cm,right=2.5cm,top=2.5cm,bottom=2.5cm}
+
+\newcommand{\Fbar}{\ensuremath{\bar{F}}\xspace}
+\newcommand{\See}[1]{[see Fig.~\ref{#1}]}
+\newcommand{\mpyr}{\ensuremath{\text{ m yr}^{-1}}}
+
+\setcounter{secnumdepth}{4} 
+
+\title{%
+  Multiple equilibria and abrupt changes \\
+    of the oceanic thermohaline circulation \\
+  \large PHYS2162 - Personal Project  \\}
+
+\author{Célian Couteau, Denis Collin}
+\date{Academic year 2026 - 2027}
+
+\begin{document}
+
+\maketitle
+
+\begin{abstract}
+The Atlantic Meridional Overturning Circulation (AMOC) plays a central role in the temperature regulation of the world. However, it has shown abrupt changes in the past and a future collapse could lead to non-negligible cooling in some regions of Europe. This work discusses the modeling of the AMOC by the two-box model formulated in Cessi (1994) and the study of its dynamics, its stability and hysteresis in a purely deterministic approach. We then include some stochastic forcing to see how it could induce transitions between the equilibria of the system and the conditions required for them to occur. Finally, we explore how a time-dependent mean freshwater flux impacts the likelihood of these transitions. 
+\end{abstract}
+
+\vspace{0.4cm}
+\hrule
+\vspace{0.4cm}
+
+\section{Introduction}
+This project has been realized as part of the course LPHYS2162 - Introduction to the physics of the climate system and its modeling taught by Profs.\ Massonnet François and Goosse Hugues. \\
+
+In this report, we study the Stommel box-model of the AMOC as formalized by Cessi (1994)~\cite{cessi1994}, using the physical parameters values defined therein. The paper is organized as follows: Section~\ref{sec:formulation} briefly goes over the modelisation of the AMOC and the equations that governs it; Section~\ref{sec:deterministic} presents the deterministic two-box model, its equilibrium states, and its hysteresis; Section~\ref{sec:stochastic} introduces stochastic freshwater noise and compares numerical Monte Carlo escape times with theoretical predictions and finally investigates the impact of a time-dependent mean freshwater flux $\Fbar(t)$ on transition probabilities.\\
+
+\section{Model Formulation and Reduction}
+\label{sec:formulation}
+
+We will start by modelising the AMOC with the simple two-box model presented in Stommel (1961) ~\cite{stommel1961} 
+\begin{align}
+\frac{d}{dt} \Delta T &= -\frac{\Delta T - \theta}{\tau_r} - Q(\Delta \rho)\Delta T \\
+\frac{d}{dt} \Delta S &= \frac{F(t)}{H} S_0 - Q(\Delta \rho)\Delta S
+\end{align}
+
+\subsection{Governing Equations}
+
+\section{Deterministic Dynamics: Bistability and Hysteresis}
+\label{sec:deterministic}
+
+\subsection{Multiple Equilibria}
+
+\subsection{Critical Thresholds and Hysteresis}
+
+\subsection{Numerical Time Integration}
+
+
+
+\section{Stochastic Forcing and Noise-Induced Transitions}
+\label{sec:stochastic}
+
+We will now consider the freshwater flux to be composed of a deterministic part \Fbar and a stochastic part $F'(t)$ such that 
+\begin{equation}
+    F(t) = \Fbar + F'(t).
+\end{equation}
+Where F'(t) is a gaussian noise of standard deviation $\sigma_S =3\Fbar$ and mean 0. 
+
+
+\subsection{Stochastic Potential}
+As done in Cessi (1994) [1] , we can simplify the system much further by considering that, because $\alpha$ is very large, the temperature gradient is clamped to its prescribed value ($x = 1 + O(\alpha^{-1})$) reducing the two-dimensional system to one dimension.  This leads to the new equation for the salinity gradient
+
+\begin{subequations}
+    \renewcommand{\theequation}{\theparentequation.\arabic{equation}}
+    \label{eq:reduction_1d}
+    \begin{equation}
+        \dot{y} = -\left[1 + \mu^2(y - 1)^2\right]y + \overline{p} + p'(t) + O(\alpha^{-1}).
+        \label{eq:salinity_1d}
+    \end{equation}
+
+    The equation of movement for a particle in a potential $V(y)$ with viscous dissipation of coefficient $\gamma$ and thermal agitation $p'(t)$ is 
+
+    \begin{equation}
+        m\ddot{y} + \gamma \dot{y} = -\frac{dV}{dy} + p'(t).
+        \label{eq:particle_in_pot}
+    \end{equation}
+
+    If the particle has no inertia, and we take $\gamma = 1$ then the equation become 
+
+    \begin{equation}
+        \dot{y} = -\frac{dV}{dy} + p'(t).
+        \label{eq:particle_no_mass}
+    \end{equation}
+\end{subequations}
+
+which gives exactly equation \eqref{eq:salinity_1d} when 
+\begin{equation}
+    V(y) = \mu^2 \left(\frac{y^4}{4} - \frac{2}{3}y^3 + \frac{y^2}{2}\right) + \frac{y^2}{2} - \overline{p}y .
+    \label{potential}
+\end{equation}
+
+This shows that, once the system is reduced to a 1-dimensional problem, salinity behave like a non-inertive particle in a potential. This potential does not depend on the stochastic part of $F$ which is very useful to see the tendency of the system. We can compute this potential for different values of \Fbar and find its local minima and maxima \See{fig:potentials}. It obviously gives us quite the same information as the work done previously with the residual, but it is nice to see that the results are the same, with the system going from the monostable active state to the bistable regime around \Fbar$\approx \qty{2.57}{m.yr^{-1}}$ and then to the monostable collapsed state around \Fbar$\approx \qty{3.92}{m.yr^{-1}}$. It is also a great way to view the hysteresis of the system, because we see that multiple equilibria exist for the same value of \Fbar and once in one of the two dwell, it requires a great variation in \Fbar to overcome the wall and to have a transition into the other.  
+
+\begin{figure}[htbp]
+  \centering
+  \begin{subfigure}[b]{0.32\textwidth}
+    \centering
+    \includegraphics[width=\textwidth]{Potential_2_30.png}
+    \caption{$\Fbar = 2.30\text{ m yr}^{-1}$}
+    \label{fig:pot_low}
+  \end{subfigure}
+  \hfill
+  \begin{subfigure}[b]{0.32\textwidth}
+    \centering
+    \includegraphics[width=\textwidth]{Potential_3_25.png}
+    \caption{$\Fbar = 3.25\text{ m yr}^{-1}$}
+    \label{fig:pot_mid}
+  \end{subfigure}
+  \hfill
+  \begin{subfigure}[b]{0.32\textwidth}
+    \centering
+    \includegraphics[width=\textwidth]{Potential_4_10.png}
+    \caption{$\Fbar = 4.10\text{ m yr}^{-1}$}
+    \label{fig:pot_high}
+  \end{subfigure}
+  \caption{Dimensional potential $V(\Delta S)$ for different values of the mean freshwater flux \Fbar, illustrating \\ (a) the monostable active state, (b) the bistable double-well regime and (c) the monostable collapsed state. Green dots show the stable equilibria and red dots show the unstable ones. }
+  \label{fig:potentials}
+\end{figure}
+
+
+\subsection{Time Evolution and Transition Waiting Time}
+\subsubsection{Time evolution}
+To see how the system evolves with time, we can apply a basic forward Euler scheme to the adimensional system, calculating at each step $n$ the new $$y_{n+1} = y_n + dt.\dot{y}(y_n)$$ by using eq.~\eqref{eq:reduction_1d} for $\dot{y}$ where $p'(t)$ is sampled from a gaussian distribution. We see that in the bistable regime the noise noise can, after a certain time, produce transitions between the active state and the collapsed state \See{fig:time_evo}. 
+
+\begin{figure}[htbp]
+  \centering
+  \begin{subfigure}[b]{0.48\textwidth}
+    \centering
+    \includegraphics[width=\linewidth]{TimeEvo1.png}
+    \caption{\Fbar$=3.25\text{ m yr}^{-1}$}
+    \label{fig:time_evo_1} 
+  \end{subfigure}
+  \hfill
+  \begin{subfigure}[b]{0.48\textwidth}
+    \centering
+    \includegraphics[width=\linewidth]{TimeEvo2.png}
+    \caption{\Fbar$=3.10\text{ m yr}^{-1}$}
+    \label{fig:time_evo_2}
+  \end{subfigure}
+  \caption{Time evolution of salinity over 200 000 years for two different \Fbar values, showing more frequent transitions in (a) than (b).}
+  \label{fig:time_evo}
+\end{figure}
+
+These transition happen at different frequencies depending on the value of \Fbar. \Fbar$=3.10\text{ m yr}^{-1}$ is the value for which we see the most transitions because it is the one that led to a symmetric potential. For lower values, the active state is predominant and the system has more difficulty to transit from the low salinity equilibrium to the high one and more ease to go back from the, because of the potential barrier. The inverse is true for higher values of \Fbar for which the collapsed state is predominant.
+
+\subsubsection{Transition waiting time}
+We would like to estimate the mean time for a transition ton occur and we will first focus on forward transitions, from the active state to the collapsed state $\langle t_{a \to c} \rangle$. In her article, Cessi P. discusses about a way to approximate this time (see eq. (4.9) from Cessi (1994)). This approximation  requires the diffusion coefficient $D$ to be a lot smaller than the potential barrier $V(y_b)$
+
+\begin{equation}
+    \langle t_{a \to c} \rangle \approx 2\pi [-V_{yy}(y_a) V_{yy}(y_b)]^{-1/2} \exp[(V(y_b) - V(y_a))/D]. \qquad (D \ll (V(y_b) - V(y_a))
+    \label{eq:average_time}
+\end{equation}
+
+
+To get more accurate results, we can use a simple Monte-Carlo algorithm to simulate a lot of time evolutions, starting from $y_a$ and compute the mean time for them to reach a neighborhood of $y_c$. 
+
+\begin{table}[htbp]
+  \centering
+  \footnotesize
+  \caption{Comparison between analytical escape times $\langle t \rangle$ and Monte Carlo estimates $\hat{\tau}$ ($N = 10\,000$). Transitions denote the number of Monte Carlo runs that crossed the barrier before the maximum simulation time ($\approx 1\,000\,000\text{ yr}$), and $\Delta\%$ is the relative difference between Monte Carlo and analytical values. }
+  \label{tab:mc_comparison_both}
+
+  \begin{subtable}{\textwidth}
+    \centering
+    \caption{Forward transition $a \to c$ (collapse).}
+    \label{tab:mc_comparison_ac}
+    \begin{tabular}{ccccc}
+      \toprule
+      \textbf{$\Fbar$ [\mpyr]} & \textbf{Transitions ($k/N$)} & \textbf{$\langle t_{a \to c} \rangle$ [yr]} & \textbf{M-C $\hat{\tau} \pm \sigma_{\hat{\tau}}$ [yr]} & \textbf{$\Delta\%$} \\
+      \midrule
+      $2.80$ & $1879 / 10\,000$   & $11\,761\,631$ & $10\,481\,917 \pm 241\,812$ & $-10.9\%$ \\
+      $2.90$ & $7260 / 10\,000$   & $1\,656\,623$  & $1\,696\,770 \pm 19\,914$   & $+2.4\%$  \\
+      $3.00$ & $9985 / 10\,000$   & $326\,296$     & $335\,366 \pm 3\,356$      & $+2.8\%$  \\
+      $3.05$ & $10\,000 / 10\,000$ & $161\,162$     & $170\,413 \pm 1\,704$      & $+5.7\%$  \\
+      $3.15$ & $10\,000 / 10\,000$ & $47\,346$      & $52\,288 \pm 523$          & $+10.4\%$ \\
+      $3.20$ & $10\,000 / 10\,000$ & $27\,908$      & $31\,009 \pm 310$          & $+11.1\%$ \\
+      $3.25$ & $10\,000 / 10\,000$ & $17\,309$      & $19\,593 \pm 196$          & $+13.2\%$ \\
+      \bottomrule
+    \end{tabular}
+  \end{subtable}
+
+  \vspace{1.2em} % Espace vertical entre les deux tableaux
+
+  \begin{subtable}{\textwidth}
+    \centering
+    \caption{Backward transition $c \to a$ (recovery).}
+    \label{tab:mc_comparison_ca}
+    \begin{tabular}{ccccc}
+      \toprule
+      \textbf{$\Fbar$ [\mpyr]} & \textbf{Transitions ($k/N$)} & \textbf{$\langle t_{c \to a} \rangle$ [yr]} & \textbf{M-C $\hat{\tau} \pm \sigma_{\hat{\tau}}$ [yr]} & \textbf{$\Delta\%$} \\
+      \midrule
+      $3.25$ & $10\,000 / 10\,000$ & $18\,282$  & $20\,953 \pm 210$    & $+14.6\%$ \\
+      $3.30$ & $9999 / 10\,000$   & $23\,571$ & $26\,621 \pm 266$ & $+12.9\%$ \\
+      $3.35$ & $9987 / 10\,000$   & $30\,422$ & $33\,359 \pm 334$ & $+9.7\%$  \\
+      $3.40$ & $9931 / 10\,000$   & $39\,296$  & $43\,214 \pm 434$    & $+10.0\%$ \\
+      $3.50$ & $9577 / 10\,000$   & $65\,741$  & $69\,616 \pm 711$    & $+5.9\%$  \\
+      $3.55$ & $9207 / 10\,000$   & $85\,214$  & $86\,291 \pm 899$    & $+1.3\%$  \\
+      $3.60$ & $8603 / 10\,000$   & $110\,740$ & $110\,676 \pm 1\,193$ & $-0.1\%$  \\
+      $3.65$ & $7993 / 10\,000$   & $144\,511$ & $135\,074 \pm 1\,511$ & $-6.5\%$  \\
+      \bottomrule
+    \end{tabular}
+  \end{subtable}
+\end{table}
+
+We see from [Table~\ref{tab:mc_comparison_ac}] that for $\Fbar = 3.25 \mpyr$, the average time to see a transition from the active state to the collapsed state is about 19,500 years. Because $V(y)$ is almost symmetric for this value of \Fbar, the same applies to the other way around and we would expect to see an average of 10 transitions on a simulation over 20,000 years like we did in [Fig.~\ref{fig:time_evo_1}]. 
+
+For other values of \Fbar, we see that the transitions take a lot longer the more \Fbar is low which is expected because the potential barrier is much higher and $\langle t_{a \to c} \rangle$ grows exponentially in regards to the height of that barrier [see eq.~\eqref{eq:average_time}].\\
+
+We can now apply the same logic to backward transitions. We see in [Table~\ref{tab:mc_comparison_both}] for the same change $|\Delta\Fbar|$ the difference in mean transition time is much greater for a forward transition. This is due to the asymmetry of the system's equation and could be seen in Part 3.3. It is critical because it means that it is easier for the AMOC to collapse than it is to recover from it. 
+
+\FloatBarrier
+
+\begin{figure}[htbp]
+  \centering
+  \begin{subfigure}[b]{0.48\textwidth}
+    \centering
+    \includegraphics[width=\linewidth]{SinusT_10.png}
+    \caption{$T=10 kyr$}
+    \label{fig:sinus1} 
+  \end{subfigure}
+  \hfill
+  \begin{subfigure}[b]{0.48\textwidth}
+    \centering
+    \includegraphics[width=\linewidth]{SinusT_005.png}
+    \caption{$T = 50 years$}
+    \label{fig:sinus2}
+  \end{subfigure}
+  \caption{Time evolution of salinity over 200 000 years for sinusoidal freshwater-flux and \Fbar $=3.25\mpyr$.}
+  \label{fig:time_evo}
+\end{figure}
+
+
+\subsection{Non-Stationary Mean Freshwater Flux}
+To go a bit further, we can implement a modification in the freshwater-flux $$F(t) = F_d(t) + F'(t)$$ where $F_d(t)$ is a deterministic time-dependent function of our choice. We can then integrate our equations in time as we did before but with acknowledging that the deterministic par of F varies in time. 
+\paragraph{Sinusoidal Freshwater Flux}
+First, we will assume that $$F(t) = \Fbar + A sin(\omega t) + F(t) \qquad \textit{with} \qquad \omega = \frac{2\pi}{T}$$  where $T$ is the period of oscillation and still assume that $\sigma_S =3\Fbar$. We see by plotting the time evolution that for greater periods, the system is completely driven by the oscillations [Fig.~\ref{fig:sinus1}]. However, when reducing the period pas a certain point, the oscillations in $F$ completely vanishes and the time evolution is exactly the same as if \Fbar was constant  [Fig.~\ref{fig:sinus2}]. 
+
+Because the oscillations vanishes completely around $T = 50$ years and the time step used in our simulations is $dt.t_d = 3.33 \times10^{-3} \times 219 \approx0.73$ years, we can exclude the numerical error which mean that multi-decadal oscillations do not have an impact on the state and equilibrium of the AMOC, because of the inertia of the salinity. We can conclude that the system is a low-pass filter  
+
+
+\section{Critical Discussion and Model Limitations}
+
+\section{Conclusion}
+
+\section*{Declaration of Generative AI Usage}
+During the preparation of this work, we resorted to using generative AI tools as a help for gathering resources about code optimization and LaTeX formatting. We produced and wrote everything ourselves, but generative AI might have had an influence on the way we solved and considered certain problems. All physical derivations, data analyses, and scientific interpretations were performed by us and critically verified.
+\begin{thebibliography}{9}
+
+\bibitem{cessi1994}
+Cessi, P. (1994). A simple box model of stochastically forced thermohaline flow. \textit{Journal of Physical Oceanography}, 24(9), 1911--1920.
+
+\bibitem{goosse2015}
+Goosse, H. (2015). \textit{Climate system dynamics and modelling}. Cambridge University Press.
+
+\bibitem{stommel1961}
+Stommel, H. (1961). Thermohaline convection with two stable regimes of flow. \textit{Tellus}, 13(2), 224--230.
+
+\end{thebibliography}
+
+\end{document}

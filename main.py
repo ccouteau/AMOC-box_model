@@ -201,3 +201,4 @@ def constants_box():
 
 if st.sidebar.button("⚙️ Physical constants", use_container_width=True):
     constants_box()
+    
