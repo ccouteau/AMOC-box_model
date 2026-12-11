@@ -384,7 +384,7 @@ def time_evolution(F_bar=3.25, dS0=1.0, dt=3.33e-3, N = 300000, noise = True, se
     ax.plot(time, dS_values, linewidth=0.7, color='firebrick')
     ax.set_xlabel("Time [yr]")
     ax.set_ylabel("Salinity difference ΔS [psu]")
-    ax.set_title(f"Time evolution of ΔS {noise_text} ($\bar{{F}}$ = {p.F_bar*p.year:.2f} [m yr⁻¹], p̄ = {p.P_bar:.2f}, μ² = {p.mu2:.2f})")
+    ax.set_title(rf"Time evolution of ΔS {noise_text} ($\bar{{F}}$ = {p.F_bar*p.year:.2f} [m yr⁻¹], p̄ = {p.P_bar:.2f}, μ² = {p.mu2:.2f})")
     ax.legend(loc="best")
 
     return fig
