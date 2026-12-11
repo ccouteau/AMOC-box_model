@@ -431,11 +431,11 @@ def new_monte_carlo(F_bar=3.25, dt=3.33e-3, N = 100, max_sim_lenght = 300000, se
             n_crossed = np.sum(crossed)
             steps.extend([i]*n_crossed)   # we ad thecurrent step, n_crossed times
             active_indices = active_indices[~crossed]
+    
     n_trans = len(steps)
-    mean_time = np.mean(steps)*dt*t_d_years
+    steps.extend([max_sim_lenght]*len(active_indices))
 
-    if n_trans == 0:
-       return np.nan, 0
+    mean_time = np.sum(steps)/n_trans*dt*t_d_years
     
     return mean_time, n_trans
 
