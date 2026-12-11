@@ -391,7 +391,7 @@ def time_evolution(F_bar=3.25, dS0=1.0, dt=3.33e-3, N = 300000, noise = True, se
 
 
 # 2.2) Calculating mean transitionning time with Monte-Carlo approach
-def new_monte_carlo(F_bar=3.25, dt=3.33e-3, N = 100, max_sim_lenght = 300000, seed=None):
+def new_monte_carlo(F_bar=3.25, dt=3.33e-3, N = 100, max_sim_lenght = 300000, start_point = 0, seed=None):
     """ Runs N simulations for the time of transition and returns the mean transitionning time""" # but more efficient since it was takig a longg time
     rng = np.random.default_rng(seed)
     p.F_bar = F_bar / (p.year)
@@ -406,9 +406,15 @@ def new_monte_carlo(F_bar=3.25, dt=3.33e-3, N = 100, max_sim_lenght = 300000, se
     t_d = p.t_d
     t_d_years = p.t_d_years
     P_func = p.P_func
-    threshold = eqs[2] - (eqs[2] - eqs[1]) / 3.0
 
-    y = np.full(N, eqs[0], dtype = np.float64)  # we deal with all simulation at the same time in an array
+    if start_point == 0 :
+        start = eqs[0]
+        threshold = eqs[2] - (eqs[2] - eqs[1]) / 3.0
+    else: 
+        start = eqs[2]
+        threshold = eqs[0] + (eqs[1] - eqs[0]) / 3.0
+
+    y = np.full(N, start, dtype = np.float64)  # we deal with all simulation at the same time in an array
     active_indices = np.arange(N)
 
     steps = [] #list of number of steps for each simulation 
@@ -417,7 +423,7 @@ def new_monte_carlo(F_bar=3.25, dt=3.33e-3, N = 100, max_sim_lenght = 300000, se
         n_active = len(active_indices)
         if n_active == 0:
             break
-        noise = rng.normal(0, p.sigma_P, n_active) # only generate the noise that we use
+        noise = rng.normal(0, sigma_P, n_active) # only generate the noise that we use
 
         t_sec = i*dt*t_d
         P_t = P_func(t_sec)
@@ -426,7 +432,11 @@ def new_monte_carlo(F_bar=3.25, dt=3.33e-3, N = 100, max_sim_lenght = 300000, se
         y_act += dt*(-(1 + mu2*(y_act - 1)**2) * y_act + P_t + noise)
         y[active_indices] = y_act
 
-        crossed = y_act >= threshold
+        if start_point == 0:
+            crossed = y_act >= threshold
+        else:
+            crossed = y_act <= threshold
+
         if np.any(crossed):
             n_crossed = np.sum(crossed)
             steps.extend([i]*n_crossed)   # we ad thecurrent step, n_crossed times
@@ -439,24 +449,24 @@ def new_monte_carlo(F_bar=3.25, dt=3.33e-3, N = 100, max_sim_lenght = 300000, se
     
     return mean_time, n_trans
 
-def theoretical_average(F_bar=3.25, dt=3.33e-3):
+def theoretical_average(F_bar=3.25, dt=3.33e-3, start_point=0):
     p.F_bar = F_bar/p.year
 
     eqs, is_stable = equilibriums(p.P_bar, p.mu2)
     if len(eqs) != 3 :
         raise ValueError("System is not bistable for these parameters")
 
-    y_a, y_b = eqs[0], eqs[1]
+    y_s, y_b = eqs[start_point], eqs[1]
 
-    V_a = potential(y_a, p.P_bar, p.mu2)
+    V_s = potential(y_s, p.P_bar, p.mu2)
     V_b = potential(y_b, p.P_bar, p.mu2)
-    V_yy_a = d2_potential(y_a, p.mu2)
+    V_yy_s = d2_potential(y_s, p.mu2)
     V_yy_b = d2_potential(y_b, p.mu2)
 
     D = 0.5 * (p.sigma_P**2) * dt   # (Cessi eq. 4.5)
 
-    t_adim = (2 * np.pi / np.sqrt(-V_yy_a * V_yy_b) * np.exp((V_b - V_a) / D)) 
-    return t_adim*p.t_d_years, D, V_b-V_a
+    t_adim = (2 * np.pi / np.sqrt(-V_yy_s * V_yy_b) * np.exp((V_b - V_s) / D)) 
+    return t_adim*p.t_d_years, D, V_b-V_s
 
 if __name__ == "__main__":
     run_part1()

@@ -141,12 +141,16 @@ if plot_choice == plot2_2:
 
     # Monte Carlo for mean time
     st.divider()
-
     @st.fragment # To stop plots from refreshing each time
     def monte_refresh(F_bar, N):
+        way = st.selectbox("Transition", ["From active to collapsed", "From collapsed to active"])
+        if way == "From active to collapsed":
+            start_point = 0
+        if way == "From collapsed to active":
+            start_point = 2
         st.subheader("Mean transition time (Cessi 4.9)")
         try:
-            th_time, D, v_b = theoretical_average(F_bar=F_bar)
+            th_time, D, v_b = theoretical_average(F_bar=F_bar, start_point=start_point)
             st.success(f"**Expected mean waiting time :** {th_time:,.1f} years")
             st.write(rf"Here $D = {D:.2f}$ and $V(y_b) = {v_b:.2f}$. The calculation is true as long as $D << V(y_b)$")
         except Exception as e:
@@ -157,7 +161,7 @@ if plot_choice == plot2_2:
 
         col1, col2 = st.columns([1, 2])
         with col1:
-            n_runs = st.number_input("Monte-Carlo runs (N)", min_value=10, max_value=2000, value=500, step=50)
+            n_runs = st.number_input("Monte-Carlo runs (N)", min_value=10, max_value=20000, value=500, step=50)
 
         with col2:
             st.write("") # just to align button
@@ -167,8 +171,9 @@ if plot_choice == plot2_2:
         if run_mc:
             with st.spinner(f"Running {int(n_runs)} simulations..."):
                 try:
-                    mean_time, n_trans = new_monte_carlo(F_bar=F_bar, N=int(n_runs), max_sim_lenght=int(N))
-                    st.success(f"**Mean waiting time :** {mean_time:,.1f} years\nFor {n_trans}/{n_runs} simulations that transitionned")
+                    mean_time, n_trans = new_monte_carlo(F_bar=F_bar, N=int(n_runs), max_sim_lenght=int(N), start_point=start_point)
+                    mean_std = mean_time/np.sqrt(n_trans)
+                    st.success(rf"**Mean waiting time :** {mean_time:,.0f} $\pm$ {mean_std:,.0f} years"+f"\nFor {n_trans}/{n_runs} simulations that transitionned")
                 except Exception as e:
                     st.error(f"Simulation failed: {e}")
     monte_refresh(F_bar, N)
