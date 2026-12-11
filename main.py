@@ -111,7 +111,7 @@ if plot_choice == plot1_1 :
 
 if plot_choice == plot1_2:
     dS0 = st.sidebar.slider("Initial condition ΔS0 [psu]", min_value=0.5, max_value=6.5, value=2.8, step=0.2)
-    N = st.sidebar.number_input("Setps (N)", min_value=100, max_value=100000, value=1000, step=100)
+    N = st.sidebar.number_input("Setps (N)", min_value=100, max_value=1000000, value=1000, step=100)
 
     fig = time_evolution(F_bar=F_bar, dS0=dS0, N=int(N), noise=False)
     st.pyplot(fig)
@@ -126,7 +126,7 @@ if plot_choice == plot2_1:
 
 if plot_choice == plot2_2: 
     dS0 = st.sidebar.number_input("Initial condition ΔS0 [psu]", value=1.0, step=0.2)
-    N = st.sidebar.number_input("Setps (N)",min_value=1000, max_value=int(1e6), value=300000, step=50000)
+    N = st.sidebar.number_input("Setps (N)",min_value=1000, max_value=int(1e7), value=300000, step=50000)
 
     toggle_seed = st.toggle("Constant seed for Gaussian noise (useful for comparisons)", value = False)
     if toggle_seed : 
