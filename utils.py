@@ -391,51 +391,6 @@ def time_evolution(F_bar=3.25, dS0=1.0, dt=3.33e-3, N = 300000, noise = True, se
 
 
 # 2.2) Calculating mean transitionning time with Monte-Carlo approach
-
-def time_of_transition(F_bar=3.25, dt=3.33e-3, N = 300000, seed=None):
-    """ Simulate until there is a phase transition and returns the time it took"""
-    rng = np.random.default_rng(seed)
-    p.F_bar = F_bar / (p.year)
-
-    eqs, is_stable = equilibriums(p.P_bar, p.mu2)
-    if len(eqs) != 3 or not (is_stable[0] and is_stable[2]):
-        raise ValueError("The system does not have two stable equilibria for these parameters.")
-
-    y0 = eqs[0]  # we take the first equilibrium as a starting point
-  
-
-    time_adim = np.linspace(0, N*dt, N+1)
-    y_values = np.zeros(N+1)
-    y_values[0] = y0
-
-    noise = rng.normal(0, p.sigma_P, size=N)
-    
-    for i in range(N):
-        t_sec = time_adim[i]*p.t_d
-        P_t = p.P_func(t_sec)
-
-        y = y_values[i]
-        y_values[i+1] = y + dt * (-(1+p.mu2*(y-1)**2)*y + P_t + noise[i])
-
-        if y >= eqs[2] - (eqs[2] - eqs[1])/3 :   # for now i check if y went behind a certain point of the potential gap 
-           return time_adim[i]*p.t_d_years
-    
-    return np.nan
-
-def monte_carlo(F_bar=3.25, dt=3.33e-3, N = 100, max_sim_lenght = 300000):
-    """ Runs N simulations for the time of transition and returns the mean transitionning time """
-    total_time = 0
-    n_trans = 0
-    for i in range(N):
-      time_i = time_of_transition(F_bar=F_bar, dt=dt, N=max_sim_lenght, seed=None)
-      if np.isfinite(time_i):
-        total_time += time_i
-        n_trans += 1
-    
-    mean_time = total_time / n_trans if n_trans > 0 else np.nan
-    return mean_time , n_trans
-
-
 def new_monte_carlo(F_bar=3.25, dt=3.33e-3, N = 100, max_sim_lenght = 300000, seed=None):
     """ Runs N simulations for the time of transition and returns the mean transitionning time""" # but more efficient since it was takig a longg time
     rng = np.random.default_rng(seed)
